@@ -14,14 +14,14 @@
 # PROJECT_FOLDER is the path to the project folder
 # REFERENCE is the path to the reference genome in fasta format
 # VCF_PREFIX is the name of the GVCF file
-# MINDP is the minimum depth (DP) value over all samples at the site level (INFO)
-# MAXDP is the maximum depth (DP) value over all samples at the site level (INFO)
+# MINDP is the minimum depth (DP) value over all samples at the site level (INFO) [10 × read depth × sample size × 0.05 minimum allele frequency]
+# MAXDP is the maximum depth (DP) value over all samples at the site level (INFO) [2 × mean read depth × sample size]
 
 PROJECT_FOLDER="ENTER_OUTPUT_DIRECTORY_PATH"
 REFERENCE="ENTER_REFERENCE_PATH_AND_FILE_NAME"
 VCF_PREFIX="ENTER_VCF_PREFIX_NAME"
-MINDP="ENTER_MINIMUM_INFO_DP"
-MAXDP="ENTER_MAXIMUM_INFO_DP"
+MINDP="ENTER_MINIMUM_INFO_DP" # values used: 65× for the male dataset; 62× for the female dataset
+MAXDP="ENTER_MAXIMUM_INFO_DP" # values used: 6,000× for both datasets
 # ----------------------------------------------------------------------- #
 
 # Load modules
