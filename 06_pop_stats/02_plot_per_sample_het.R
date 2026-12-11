@@ -29,12 +29,19 @@ library(forcats)
 setwd(INDIR)
 
 # Read input files
-het <- read_table("heterozygosity_sorted.tsv", col_names = c("chrom","start","end","sample","het_total","callable_total","heterozygosity"))
+het <- read_table(file = "heterozygosity_sorted.tsv",
+               col_names = c("chrom", "start", "end", "sample", "het_total", "callable_total", "heterozygosity"),
+               col_types = cols(chrom = col_character(), start = col_double(), end = col_double(), 
+                   sample = col_character(), het_total = col_double(), callable_total = col_double(), heterozygosity = col_double())
+)
 pop <- read_table(POP_FILE, col_names = TRUE)
 colnames(pops) <- c("sample", "pops")
 
 # Define output file names
 het_out_box <- paste0(INDIR, "/", sub(".tsv", "_boxplot.pdf", "heterozygosity_sorted.tsv"))
+
+# Retain heterozygosity value in window if at least 10% of sites in that window are callable sites
+het <- het[het$callable_total > (0.1 * win_size) , ]
 
 # Remove lines with NA values
 het_clean <- het[complete.cases(het), ]
@@ -67,7 +74,7 @@ plot_het_box <- ggplot(het_pop_sorted, aes(x = final_label, y = heterozygosity, 
           geom_boxplot(width = 0.8, alpha = 0.7) +
           scale_y_continuous(expand = c(0, NA),
             breaks = round(seq(min(het_pop_sorted$heterozygosity, na.rm = TRUE), 
-                               max(het_pop_sorted$heterozygosity, na.rm = TRUE), 0.002),3)
+                               max(het_pop_sorted$heterozygosity, na.rm = TRUE), 0.002), 3)
           ) +
           scale_fill_manual(values = clist) +
           labs(title = PLOT_TITLE, x = "", y = paste0("Heterozygosity in ", WIN_SIZE/1000, " kb windows")) +
