@@ -1,12 +1,12 @@
 #!/bin/bash
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=32
+#SBATCH --cpus-per-task=16
 #SBATCH --partition=batch
 #SBATCH -J clam
 #SBATCH -o clam.%J.out
 #SBATCH -e clam.%J.err
 #SBATCH --time=08:00:00
-#SBATCH --mem=100G
+#SBATCH --mem=50G
 
 # Run clam software to calculate heterozigosity and pi in each sample using gVCF files as input
 
