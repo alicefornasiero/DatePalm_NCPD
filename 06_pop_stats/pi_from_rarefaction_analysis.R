@@ -1,30 +1,33 @@
 #!/usr/bin/env Rscript
 
-# ============================================================
-# Genome-wide nucleotide diversity from rarefaction analysis
-# ============================================================
-# Directory containing the 100 rarefaction folders:
-# rarefaction_001, rarefaction_002, ..., rarefaction_100
-pi_dir <- "/ibex/project/c2042/celiim/DatePalm_population_genetics/06_analysis/Females/snp_pruning/pops"
-# Population order in figures and tables
-population_order <- c("pop1", "pop2", "pop3", "pop4")
+#--------------------------------------------------------------------#
+#     Genome-wide nucleotide diversity from rarefaction analysis     #
+#--------------------------------------------------------------------#
 
+# Input files and variables
+# ----------------------------------------------------------------------------------------------------- #
+# PI_DIR - Path to directory containing the 100 rarefaction folders: rarefaction_001, rarefaction_002, ...
+# POP_ORDER - Population order in figures and tables
+
+PI_DIR <- "/path/to/input/dir"
+POP_ORDER <- c("pop1", "pop2", "pop3", "pop4")
+# ----------------------------------------------------------------------------------------------------- #
 
 # Load libraries
 library(ggplot2)
 library(dplyr)
 
 # Move to input directory
-setwd(pi_dir)
+setwd(PI_DIR)
 
-# ==============================
+# ===================================
 # 1. IDENTIFY ALL RAREFACTION FILES
-# ==============================
+# ===================================
 
 # List all directories whose names match the pattern:
 # rarefaction_ followed by one or more digits
 paths <- list.files(
-  path = pi_dir,
+  path = PI_DIR,
   pattern = "^rarefaction_[0-9]+$",
   full.names = TRUE
 )
@@ -39,9 +42,9 @@ iteration_id <- sub("rarefaction_",  "", iteration_id)
 # Remove the "rarefaction_" prefix and convert the remaining number into an integer.
 iteration_number <- as.integer(sub("rarefaction_", "", iteration_id))
 
-# =================================================
+# ======================================================
 # 2. READ EACH pi.tsv FILE AND CALCULATE GENOME-WIDE PI
-# =================================================
+# ======================================================
 
 # lapply() applies the same set of operations to every pi.tsv file
 # seq_along(files) generates the indices 1, 2, ..., 100
@@ -61,11 +64,11 @@ results <- lapply(seq_along(files), function(i) {
     # Calculate genome-wide pi separately for each population
     populations <- split(x, x$population)
 
-  # ----------------------------------------------------------
+  # -------------------------------------------------
   # 2A. CALCULATE GENOME-WIDE PI FOR EACH POPULATION
-  # ----------------------------------------------------------
+  # -------------------------------------------------
     # Repeat the calculation separately for each population.
-    genomewide <- lapply(population_order, function(pop) {
+    genomewide <- lapply(POP_ORDER, function(pop) {
         
         # Select only the rows belonging to the current population.
         # Each row represents a genomic window.
@@ -96,25 +99,25 @@ results <- lapply(seq_along(files), function(i) {
   do.call(rbind, genomewide)
 })
 
-# ============================================================
+# ===================================================
 # 3. COMBINE RESULTS FROM ALL RAREFACTION ITERATIONS
-# ============================================================
+# ===================================================
 
 # Combine the results from all 100 iterations into one data frame.
 # The resulting table contains 400 rows: 100 iterations x 4 populations.
 replicate_pi <- do.call(rbind, results)
 # Convert population into a factor and explicitly define its order for subsequent tables and plots.
-replicate_pi$population <- factor(replicate_pi$population, levels = population_order)
+replicate_pi$population <- factor(replicate_pi$population, levels = POP_ORDER)
 # Sort the results first by population and then by iteration.
 replicate_pi <- replicate_pi[order(replicate_pi$population, replicate_pi$iteration_number) , ]
 # Save all genome-wide estimates
-write.table(replicate_pi, file = file.path(pi_dir, "genomewide_pi_all_iterations.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+write.table(replicate_pi, file = file.path(PI_DIR, "genomewide_pi_all_iterations.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 
-# ----------------------------
+# ======================
 # 4. SUMMARY STATISTICS
-# ----------------------------
+# ======================
 # Calculate summary statistics separately for each population.
-summary_pi <- do.call(rbind, lapply(population_order, function(pop) {
+summary_pi <- do.call(rbind, lapply(POP_ORDER, function(pop) {
     # Extract the 100 genome-wide pi estimates for the current population, one estimate per rarefaction iteration.
     dat <- replicate_pi$genomewide_pi[replicate_pi$population == pop]
     # Calculate descriptive statistics and empirical 95% rarefaction intervals.
@@ -156,8 +159,8 @@ p1 <- ggplot( replicate_pi, aes(x = population, y = genomewide_pi)) +
               theme(plot.title = element_text(face = "bold", hjust = 0.5),
                 axis.title = element_text(face = "bold"))
 
-ggsave(file.path(pi_dir, "genomewide_pi_rarefaction_boxplot.png"), plot = p1, width = 7, height = 5, dpi = 300)
-ggsave(file.path(pi_dir, "genomewide_pi_rarefaction_boxplot.pdf"),  plot = p1,  width = 7, height = 5)
+ggsave(file.path(PI_DIR, "genomewide_pi_rarefaction_boxplot.png"), plot = p1, width = 7, height = 5, dpi = 300)
+ggsave(file.path(PI_DIR, "genomewide_pi_rarefaction_boxplot.pdf"),  plot = p1,  width = 7, height = 5)
 
 # ============================================================
 # 6. GENERATE PLOT OF MEDIAN PI AND 95% RAREFACTION INTERVALS
@@ -174,14 +177,5 @@ p2 <- ggplot(summary_pi,  aes(x = population, y = median_pi)) +
               theme(plot.title = element_text(face = "bold", hjust = 0.5),
                 axis.title = element_text(face = "bold"))
 
-ggsave(file.path(pi_dir, "genomewide_pi_rarefaction_intervals.png"), plot = p2, width = 7, height = 5, dpi = 300)
-ggsave(file.path(pi_dir, "genomewide_pi_rarefaction_intervals.pdf"), plot = p2, width = 7, height = 5)
-
-
-
-wide <- replicate_pi %>%
-  select(iteration_number, population, genomewide_pi) %>%
-  pivot_wider(
-    names_from = population,
-    values_from = genomewide_pi
-  )
+ggsave(file.path(PI_DIR, "genomewide_pi_rarefaction_intervals.png"), plot = p2, width = 7, height = 5, dpi = 300)
+ggsave(file.path(PI_DIR, "genomewide_pi_rarefaction_intervals.pdf"), plot = p2, width = 7, height = 5)
