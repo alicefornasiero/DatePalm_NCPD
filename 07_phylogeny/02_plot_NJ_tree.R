@@ -43,7 +43,12 @@ tree_renamed <- root(tree_renamed, outgroup = out_group, resolve.root = TRUE)
 
 # Add group info and rename internal branches
 final_tree <- full_join(tree_renamed, group_info, join_by("label" == "label"))
-final_tree@extraInfo$group[is.na(final_tree@extraInfo$group)] <- "ZZBranches"
+
+# Write tree on a tsv file
+final_tree_table <- as_tibble(final_tree)
+write.table(final_tree_table, 
+    "all_phoenix_p_dis_allsites_final_treefile.txt", 
+    sep = "\t", quote = FALSE, row.names = FALSE, col.names = TRUE)
 
 # Visualize the whole rooted tree using rectangular layout (no tip labels)
 g <- ggtree(final_tree, aes(color = group), linewidth = 0.2, show.legend = FALSE) +
@@ -63,7 +68,7 @@ ggsave(sub(".mat", ".pdf", TREE_FILE), g)
 sub_tree <- tree_subset(final_tree, node = 277, levels_back = 0)
 
 # Visualize the tree subset using rectangular layout and printing tip labels
-g_zoom <- ggtree(sub_tree, aes(color = group.y), branch.length='none', linewidth = 0.2, show.legend = FALSE) + 
+g_zoom <- ggtree(sub_tree, aes(color = group.y), linewidth = 0.2, show.legend = FALSE) + 
             geom_tiplab(aes(label = label), size = 1.5, show.legend = FALSE) + # Add tip labels
             geom_tippoint(aes(color = group.y), size = 0.25) + # Add solid circles at the tips
             # geom_nodelab(aes(subset = !isTip, label = node), hjust = -0.1, color = "red", size = 1) + # Add node labels
