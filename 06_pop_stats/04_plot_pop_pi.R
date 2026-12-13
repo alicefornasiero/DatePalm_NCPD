@@ -8,10 +8,12 @@
 # indir - Path to directory containing population-level pi_sorted.tsv file from clam analysis
 # plot_title - Title text for the output plot
 # win_size - Window size in bp used in clam analysis
+# n_comp - Number of comparisons in a window to retain the pi value
 
 indir = "path/to/clam/population/output/directory"
 plot_title = "Plot title"
 win_size = 100000
+n_comp = 300000
 # ---------------------------------------------------------------------------------------------------- #
 
 # Install required packages
@@ -28,8 +30,8 @@ setwd(indir)
 # Read input files
 pi <- read_table("pi_sorted.tsv", col_names = c("chrom","start","end","population","pi","comparisons","differences"))
 
-# Remove lines with NA values
-pi_clean <- pi[complete.cases(pi), ]
+# At least n_comp comparisons in a window to use the pi value
+pi <- pi[pi$comparisons > n_comp , ]
 
 # Define output file names
 pi_out_box <- paste0(indir, "/", sub(".tsv", "_boxplot.pdf", "pi_sorted.tsv"))
