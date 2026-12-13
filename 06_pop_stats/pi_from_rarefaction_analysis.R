@@ -8,9 +8,11 @@
 # ----------------------------------------------------------------------------------------------------- #
 # PI_DIR - Path to directory containing the 100 rarefaction folders: rarefaction_001, rarefaction_002, ...
 # POP_ORDER - Population order in figures and tables
+# N_COMP - minimum number of pairwise comparisons (denominator of pi estimator) in a window to retain pi value
 
 PI_DIR <- "/path/to/input/dir"
 POP_ORDER <- c("pop1", "pop2", "pop3", "pop4")
+N_COMP <- "300000"
 # ----------------------------------------------------------------------------------------------------- #
 
 # Load libraries
@@ -58,8 +60,8 @@ results <- lapply(seq_along(files), function(i) {
     # Define the columns required for calculating genome-wide pi
     required_columns <- c("population","comparisons","differences")
 
-    # Keep windows with valid pairwise comparisons
-    x <- x[x$comparisons > 0, ]
+    # At least n_comp comparisons in a window to use the pi value
+    x <- x[x$comparisons > N_COMP , ]
 
     # Calculate genome-wide pi separately for each population
     populations <- split(x, x$population)
